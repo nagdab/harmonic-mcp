@@ -1,0 +1,14 @@
+runtime: "container"
+build:
+  dockerfile: "Dockerfile"
+  dockerBuildPath: "."
+startCommand:
+  type: "http"
+  configSchema:
+    type: "object"
+    required: ["harmonicBearerToken"]
+    properties:
+      harmonicBearerToken:
+        type: "string"
+        title: "Harmonic AI Bearer Token"
+        description: "Your Harmonic AI API bearer token for authentication"
