@@ -6,6 +6,8 @@ import json
 import base64
 from urllib.parse import urlparse, parse_qs
 
+from delaware_icis import search_entity, check_service_status
+
 # import env variables
 from dotenv import load_dotenv
 load_dotenv()
@@ -726,6 +728,44 @@ query GetCompanyFounders($companyUrn: CompanyUrn!, $page: Int!, $size: Int!, $em
             }
     
     return result
+
+@mcp.tool()
+async def search_delaware_entity(
+    file_number: Optional[str] = None,
+    entity_name: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Search for a business entity registered in Delaware.
+
+    Searches the Delaware Division of Corporations ICIS database for entity
+    information including file number, entity name, type, incorporation date,
+    status, and registered agent details.
+
+    Args:
+        file_number: Delaware file number (e.g. "7466879"). Use this for exact lookup.
+        entity_name: Entity name to search (e.g. "APPLE INC"). Partial matches supported.
+
+    Returns:
+        Dict with:
+        - results: list of matching entities with file_number, name, etc.
+        - count: number of results
+        - service_available: whether the search service is currently up
+        - error: error message if search failed
+    """
+    return await search_entity(file_number=file_number, entity_name=entity_name)
+
+
+@mcp.tool()
+async def delaware_service_status() -> Dict[str, Any]:
+    """Check the status of Delaware Division of Corporations online services.
+
+    Returns the availability of each eCorp2 service including entity search,
+    franchise tax, document upload, certificate validation, and more.
+
+    Returns:
+        Dict mapping service name to {available: bool, message: str}
+    """
+    return await check_service_status()
+
 
 @mcp.middleware("request")
 async def config_middleware(request, call_next):
